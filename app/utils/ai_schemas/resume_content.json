@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "basics": {
+      "default": {
+        "name": "",
+        "title": "",
+        "email": "",
+        "phone": "",
+        "location": "",
+        "links": []
+      },
+      "type": "object",
+      "properties": {
+        "name": {
+          "default": "",
+          "description": "Full name",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "description": "Professional title or target role",
+          "type": "string"
+        },
+        "email": {
+          "default": "",
+          "description": "Email address",
+          "type": "string"
+        },
+        "phone": {
+          "default": "",
+          "description": "Phone number",
+          "type": "string"
+        },
+        "location": {
+          "default": "",
+          "description": "City and country only, never a street address",
+          "type": "string"
+        },
+        "links": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "default": "",
+                "description": "e.g. LinkedIn, GitHub, Portfolio",
+                "type": "string"
+              },
+              "url": {
+                "default": "",
+                "description": "Full URL as written in the resume",
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "name",
+        "title",
+        "email",
+        "phone",
+        "location",
+        "links"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "default": "",
+      "description": "2-4 sentence professional summary",
+      "type": "string"
+    },
+    "skills": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "default": "",
+            "description": "Category name, e.g. Languages, Frameworks, Tools",
+            "type": "string"
+          },
+          "items": {
+            "default": [],
+            "description": "Individual skills in this group",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "group",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "experience": {
+      "default": [],
+      "description": "Most recent first",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "default": "",
+            "description": "Job title",
+            "type": "string"
+          },
+          "company": {
+            "default": "",
+            "description": "Employer name",
+            "type": "string"
+          },
+          "location": {
+            "default": "",
+            "description": "City and country, or Remote",
+            "type": "string"
+          },
+          "start": {
+            "default": "",
+            "description": "Start date. Format YYYY-MM, or YYYY if the month is unknown. Empty if not given.",
+            "type": "string"
+          },
+          "end": {
+            "default": "",
+            "description": "End date. Format YYYY-MM, or YYYY if the month is unknown. Empty if not given.",
+            "type": "string"
+          },
+          "current": {
+            "default": false,
+            "description": "true if this is the current job",
+            "type": "boolean"
+          },
+          "bullets": {
+            "default": [],
+            "description": "Achievements, one per entry. Start with an action verb.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "position",
+          "company",
+          "location",
+          "start",
+          "end",
+          "current",
+          "bullets"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "education": {
+      "default": [],
+      "description": "Most recent first",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "degree": {
+            "default": "",
+            "description": "e.g. Bachelor of Science",
+            "type": "string"
+          },
+          "field": {
+            "default": "",
+            "description": "Field of study, e.g. Computer Science",
+            "type": "string"
+          },
+          "school": {
+            "default": "",
+            "description": "School or university name",
+            "type": "string"
+          },
+          "start": {
+            "default": "",
+            "description": "Start date. Format YYYY-MM, or YYYY if the month is unknown. Empty if not given.",
+            "type": "string"
+          },
+          "end": {
+            "default": "",
+            "description": "End or graduation date. Format YYYY-MM, or YYYY if the month is unknown. Empty if not given.",
+            "type": "string"
+          },
+          "current": {
+            "default": false,
+            "description": "true if still studying",
+            "type": "boolean"
+          },
+          "details": {
+            "default": [],
+            "description": "Honours, thesis, relevant coursework. Optional.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "degree",
+          "field",
+          "school",
+          "start",
+          "end",
+          "current",
+          "details"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "projects": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "default": "",
+            "description": "Project name",
+            "type": "string"
+          },
+          "link": {
+            "default": "",
+            "description": "URL if given",
+            "type": "string"
+          },
+          "bullets": {
+            "default": [],
+            "description": "What it is and what was achieved, one per entry",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "link",
+          "bullets"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "certifications": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "default": "",
+            "description": "Certification name",
+            "type": "string"
+          },
+          "issuer": {
+            "default": "",
+            "description": "Issuing organisation",
+            "type": "string"
+          },
+          "date": {
+            "default": "",
+            "description": "Date earned. Format YYYY-MM, or YYYY if the month is unknown. Empty if not given.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "issuer",
+          "date"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "basics",
+    "summary",
+    "skills",
+    "experience",
+    "education",
+    "projects",
+    "certifications"
+  ],
+  "additionalProperties": false
+}

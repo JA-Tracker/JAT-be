@@ -3,13 +3,17 @@ from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from datetime import date
 from collections import Counter
-from django.db.models import Avg
+from django.db import transaction
+from django.db.models import Avg, Count, Q
 from ..utils.pagination import CustomPageNumberPagination
 
 from ..models import Application
 from ..serializers import ApplicationSerializer, ApplicationCreateUpdateSerializer, ApplicationStatsSerializer, ApplicationAnalyticsSerializer
 from ..mixins import ObjectManager, APIResponse
 from ..mixins.audit import AuditMixin
+
+# Sort keys the applications list accepts (the table's sortable columns)
+ORDERINGS = {'company', '-company', 'applied_date', '-applied_date', 'salary', '-salary'}
 
 
 class ApplicationAPIView(ObjectManager, AuditMixin):
@@ -25,14 +29,11 @@ class ApplicationAPIView(ObjectManager, AuditMixin):
                 serializer = ApplicationSerializer(application)
                 return APIResponse.success(data=serializer.data)
             else:
-                # Get all applications for user, with search and pagination
+                # Get all applications for user, with search, status filter, ordering and pagination
                 applications = Application.objects.filter(user=request.user)
                 search_query = request.GET.get('search')
                 if search_query:
-                    from django.db.models import Q
-                    applications = applications.filter(
-                        Q(company__icontains=search_query)
-                    )
+                    applications = applications.filter(Q(company__icontains=search_query))
                 # Date range filtering
                 applied_date_after = request.GET.get('applied_date_after')
                 applied_date_before = request.GET.get('applied_date_before')
@@ -40,13 +41,26 @@ class ApplicationAPIView(ObjectManager, AuditMixin):
                     applications = applications.filter(applied_date__gte=applied_date_after)
                 if applied_date_before:
                     applications = applications.filter(applied_date__lte=applied_date_before)
-                    
+
+                # Counts per status cover every matching row, not just one page
+                status_counts = dict(applications.values_list('status').annotate(n=Count('id')).values_list('status', 'n'))
+                status_counts['All'] = sum(status_counts.values())
+
+                status_filter = request.GET.get('status')
+                if status_filter in Application.Status.values:
+                    applications = applications.filter(status=status_filter)
+                ordering = request.GET.get('ordering')
+                if ordering not in ORDERINGS:
+                    ordering = '-applied_date'
+                applications = applications.order_by(ordering, '-id')
+
                 # Pagination
                 paginator = CustomPageNumberPagination()
                 page = paginator.paginate_queryset(applications, request)
                 serializer = ApplicationSerializer(page, many=True)
                 return APIResponse.success(data={
                     'results': serializer.data,
+                    'status_counts': status_counts,
                     'pagination': {
                         'page': paginator.page.number,
                         'page_size': paginator.page.paginator.per_page,
@@ -184,3 +198,29 @@ class ApplicationAnalyticsAPIView(ObjectManager, AuditMixin):
         }
         serializer = ApplicationAnalyticsSerializer(data)
         return APIResponse.success(data=serializer.data)
+
+class ApplicationImportAPIView(ObjectManager, AuditMixin):
+    """POST /applications/import/ - Create many applications at once (all or nothing)"""
+    permission_classes = [IsAuthenticated]
+    MAX_ROWS = 500
+
+    def post(self, request):
+        rows = request.data.get('applications')
+        if not isinstance(rows, list) or not rows:
+            return APIResponse.error(message="Provide a non-empty 'applications' list")
+        if len(rows) > self.MAX_ROWS:
+            return APIResponse.error(message=f"Too many rows: the limit is {self.MAX_ROWS} per import")
+
+        valid, errors = [], []
+        for index, row in enumerate(rows):
+            serializer = ApplicationCreateUpdateSerializer(data=row)
+            if serializer.is_valid():
+                valid.append(serializer.validated_data)
+            else:
+                errors.append({'row': index, 'errors': serializer.errors})
+        if errors:
+            return APIResponse.error(message="Some rows are invalid", errors=errors)
+
+        with transaction.atomic():
+            Application.objects.bulk_create([Application(user=request.user, **data) for data in valid])
+        return APIResponse.success(data={'created': len(valid)}, status_code=status.HTTP_201_CREATED)

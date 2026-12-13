@@ -31,6 +31,9 @@ class Application(models.Model):
         choices=JobType.choices,
         default=JobType.FULL_TIME
     )
+    # The posting the resume for this application is tailored to
+    job_description = models.TextField(blank=True, default='')
+    job_url = models.URLField(max_length=500, blank=True, default='')
 
     def __str__(self):
         return f"{self.position} at {self.company}" 

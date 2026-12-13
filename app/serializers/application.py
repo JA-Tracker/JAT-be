@@ -17,6 +17,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
         response["followUpDate"] = instance.follow_up_date.strftime('%Y-%m-%d') if instance.follow_up_date else None
         response["salary"] = instance.salary
         response["jobType"] = instance.job_type
+        response["jobDescription"] = instance.job_description
+        response["jobUrl"] = instance.job_url
 
         return response
 
@@ -27,8 +29,9 @@ class ApplicationCreateUpdateSerializer(serializers.ModelSerializer):
         model = Application
         fields = (
             'company', 'position', 'applied_date', 'status', 'interview_date',
-            'follow_up_date', 'salary', 'job_type'
+            'follow_up_date', 'salary', 'job_type', 'job_description', 'job_url'
         )
+        extra_kwargs = {'job_description': {'max_length': 12000}}
 
     def create(self, validated_data):
         # Set the user from the request

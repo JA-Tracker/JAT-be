@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "roleTitle": {
+      "type": "string",
+      "description": "The job title in the posting, or an empty string"
+    },
+    "company": {
+      "type": "string",
+      "description": "The employer in the posting, or an empty string"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "description": "The skill, tool, technology, certification or domain term, spelled exactly as in the posting"
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "required",
+              "preferred"
+            ],
+            "description": "\"required\" if the posting says must, required or essential; \"preferred\" for nice to have or bonus"
+          }
+        },
+        "required": [
+          "term",
+          "importance"
+        ],
+        "additionalProperties": false
+      },
+      "description": "At most 25 concrete skills, tools and requirements the posting asks for"
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "bullet"
+            ],
+            "description": "What is being rewritten: the summary, or one bullet"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "experience",
+              "projects"
+            ],
+            "description": "Which list the bullet is in. Use \"experience\" for the summary."
+          },
+          "itemId": {
+            "type": "string",
+            "description": "The id of the experience or project the bullet belongs to, copied from the resume data. Empty for the summary."
+          },
+          "index": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Zero-based position of the bullet inside that item. 0 for the summary."
+          },
+          "before": {
+            "type": "string",
+            "description": "The current text, copied character for character from the resume"
+          },
+          "after": {
+            "type": "string",
+            "description": "The rewritten text"
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short sentence: which requirement of the posting this serves"
+          }
+        },
+        "required": [
+          "kind",
+          "section",
+          "itemId",
+          "index",
+          "before",
+          "after",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "description": "At most 8 rewrites, each of one existing bullet or the summary"
+    }
+  },
+  "required": [
+    "roleTitle",
+    "company",
+    "keywords",
+    "suggestions"
+  ],
+  "additionalProperties": false
+}

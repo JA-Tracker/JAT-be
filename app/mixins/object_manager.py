@@ -1,3 +1,4 @@
+from django.http import Http404
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -14,6 +15,10 @@ class ObjectManager(APIView):
         """
         Handle exceptions and return standardized error responses
         """
+        if isinstance(exc, Http404):
+            # get_object_or_404 raises Django's Http404, which has no `detail`
+            return APIResponse.error(message="Not found", status_code=status.HTTP_404_NOT_FOUND)
+
         if hasattr(exc, 'detail'):
             # DRF exceptions
             return APIResponse.error(
